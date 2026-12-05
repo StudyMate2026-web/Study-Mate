@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Mate</title>
+
+    <style>
+        body {
+            background-color: #F8EFE7;
+            font-family: Arial;
+            text-align: center;
+            color: #593B32;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: white;
+            padding: 25px;
+            border-radius: 20px;
+            max-width: 400px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #805044;
+        }
+
+        p {
+            color: #A77B70;
+        }
+
+        button {
+            background-color: #C58C91;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 12px;
+            font-size: 16px;
+            margin: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Study Mate 🤎</h1>
+
+        <p>Welcome to your study world!</p>
+
+        <h3>نظم وقتك وحقق أهدافك</h3>
+
+        <button onclick="addSubject()">إضافة مادة</button>
+
+<button onclick="addTask()">إضافة تكليف</button>
+
+       
+
+    </div>
+<div id="subjects">
+    <h3>موادي الدراسية</h3>
+</div>
+
+<div id="tasks">
+    <h3>تكليفاتي</h3>
+</div>
+
+
+
+<script>
+async function loadData() {
+    let response = await fetch("/data");
+    let data = await response.json();
+
+    showItems("subjects", data.subjects, "📚");
+    showItems("tasks", data.tasks, "📝");
+}
+
+
+function showItems(id, items, emoji) {
+    let area = document.getElementById(id);
+
+    area.innerHTML = id === "subjects"
+        ? "<h3>موادي الدراسية</h3>"
+        : "<h3>تكليفاتي</h3>";
+
+    items.forEach(item => {
+        let p = document.createElement("p");
+
+        if (id === "tasks" && typeof item === "object") {
+            p.textContent = emoji + " " + item.name +
+                " - تاريخ التسليم: " + (item.due_date || "غير محدد");
+        } else {
+            p.textContent = emoji + " " + item;
+        }
+
+        let btn = document.createElement("button");
+        btn.textContent = "حذف";
+
+        btn.onclick = async function() {
+            let url = id === "tasks" ? "/delete_task" : "/delete_subject";
+
+            await fetch(url, {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(
+                    id === "tasks" ? {task: item} : {subject: item}
+                )
+            });
+
+            loadData();
+        };
+
+        p.appendChild(btn);
+        area.appendChild(p);
+    });
+}
+
+
+
+
+
+async function loadData() {
+    let response = await fetch("/data");
+    let data = await response.json();
+
+    showItems("subjects", data.subjects, "📚");
+    showItems("tasks", data.tasks, "📝");
+}
+
+function showItems(id, items, emoji) {
+    let area = document.getElementById(id);
+
+    area.innerHTML = id === "subjects"
+        ? "<h3>موادي الدراسية</h3>"
+        : "<h3>تكليفاتي</h3>";
+
+    items.forEach(item => {
+        let p = document.createElement("p");
+
+        if (id === "tasks" && typeof item === "object") {
+            p.textContent = emoji + " " + item.name +
+                " - تاريخ التسليم: " + (item.due_date || "غير محدد");
+        } else {
+            p.textContent = emoji + " " + item;
+        }
+
+        let btn = document.createElement("button");
+        btn.textContent = "حذف";
+
+        btn.onclick = async function() {
+            let url = id === "tasks" ? "/delete_task" : "/delete_subject";
+
+            await fetch(url, {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(
+                    id === "tasks" ? {task: item} : {subject: item}
+                )
+            });
+
+            loadData();
+        };
+
+        p.appendChild(btn);
+        area.appendChild(p);
+    });
+}
+
+async function addSubject() {
+    let subject = prompt("اكتبي اسم المادة:");
+
+    if (!subject) return;
+
+    await fetch("/add_subject", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({subject: subject})
+    });
+
+    loadData();
+}
+
+async function addTask() {
+    let task = prompt("اكتبي اسم التكليف:");
+
+    if (!task) return;
+
+    let due_date = prompt("اكتبي تاريخ التسليم (مثال 2026-12-10):");
+
+    await fetch("/add_task", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            task: task,
+            due_date: due_date
+        })
+    });
+
+    loadData();
+}
+
+loadData();
+
+
+</script>
+
+</body>
+  </html>
+  
